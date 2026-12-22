@@ -6,7 +6,8 @@ Monorepo for OpenClaw/ClawHub trading skills: Binance, Hyperliquid, Bybit, OKX. 
 
 ```
 skills/
-  market-data-unified/     # 📡 cross-exchange public data (no keys)  — v0.1.0
+  market-data-unified/     # 📡 cross-exchange public data (no keys)       — v0.1.0
+  binance-signal-engine/   # 📊 multi-timeframe TA signals (no keys)      — v1.0.5 (ported)
   <next-skill>/            # each folder = one self-contained ClawHub bundle
 tests/
   conftest.py              # fake exchanges + shared fixtures (no network)
@@ -62,6 +63,7 @@ If a publication check reports *"could not complete"* with a clean bundle, that 
 | Order | Skill | Keys? | Status |
 |-------|-------|-------|--------|
 | 1 | `market-data-unified` | none | ✅ v0.1.0, tested |
+| 1b | `binance-signal-engine` | none | ✅ v1.0.5 ported: ccxt.exchanges guard + 32 new tests, published at [clawhub.ai/eplt/binance-signal-engine](https://clawhub.ai/eplt/skills/binance-signal-engine) |
 | 2 | test rails (risk defaults, dry-run harness) | none | planned |
 | 3 | `multi-exchange-portfolio` | read-only keys | planned |
 | 4+ | execution skills (binance / hyperliquid / …) | trade keys / agent wallets | blocked on design decisions |

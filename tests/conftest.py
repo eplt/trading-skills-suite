@@ -20,6 +20,7 @@ sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "skills" / "market-data-unified" / "scripts"))
+sys.path.insert(0, str(ROOT / "skills" / "binance-signal-engine" / "scripts"))
 
 
 class FakeExchange:

@@ -9,10 +9,13 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "numpy>=2.4.6",
+    "pandas>=3.1.2",
     "pathspec>=1.1.1",
     "pytest>=8.0",
     "pytest-cov>=5.0",
     "ruff>=0.8",
+    "ta>=0.11.0",
 ]
 
 [tool.ruff]
@@ -22,6 +25,9 @@ target-version = "py311"
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "C4"]
 ignore = ["E741"]  # ambiguous variable names (l) — used in finance-ish code
+
+[tool.ruff.lint.per-file-ignores]
+"skills/binance-signal-engine/scripts/*.py" = ["E501", "UP", "B", "C4", "I"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
