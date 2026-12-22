@@ -1,7 +1,7 @@
 ---
 name: market-data-unified
 description: Unified public market data across Binance, Bybit, OKX, and Hyperliquid — tickers, order books, OHLCV candles, funding rates, and cross-exchange price comparison via ccxt. No API keys required. Use when user asks to "compare prices across exchanges", "what's the order book on", "current funding rate for", "pull BTC candles from binance and okx", "best bid/ask for ETH anywhere", or "cross-exchange market data".
-version: 0.1.0
+version: 1.0.0
 homepage: https://github.com/eplt/trading-skills-suite
 metadata:
   openclaw:
