@@ -21,6 +21,7 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "skills" / "market-data-unified" / "scripts"))
 sys.path.insert(0, str(ROOT / "skills" / "binance-signal-engine" / "scripts"))
+sys.path.insert(0, str(ROOT / "skills" / "multi-exchange-portfolio" / "scripts"))
 
 
 class FakeExchange:
@@ -33,12 +34,14 @@ class FakeExchange:
         ohlcv: list | None = None,
         funding: dict[str, Any] | None = None,
         raises: dict[str, Exception] | None = None,
+        raw: dict[str, object] | None = None,
     ):
         self._ticker = ticker or {}
         self._book = book or {}
         self._ohlcv = ohlcv or []
         self._funding = funding or {}
         self._raises = raises or {}
+        self._raw = raw or {}
         self.calls: list = []
 
     def _guard(self, op: str) -> None:
@@ -46,9 +49,31 @@ class FakeExchange:
         if op in self._raises:
             raise self._raises[op]
 
+    def _raw_or(self, key: str, op: str, default: Any, *args: Any) -> Any:
+        self.calls.append(op)
+        if op in self._raises:
+            raise self._raises[op]
+        payload = self._raw.get(key, default)
+        if isinstance(payload, Exception):
+            raise payload
+        if key == "fetch_ticker" and isinstance(payload, dict) and args:
+            symbol = args[0]
+            if symbol in payload and isinstance(payload[symbol], dict):
+                return dict(payload[symbol])
+        return payload if not isinstance(payload, dict) else dict(payload)
+
     def fetch_ticker(self, symbol: str) -> dict[str, Any]:
+        if "fetch_ticker" in self._raw or "ticker" in self._raises:
+            return self._raw_or("fetch_ticker", "ticker", dict(self._ticker), symbol)
         self._guard("ticker")
         return dict(self._ticker)
+
+    def fetch_balance(self, params: dict | None = None) -> dict[str, Any]:
+        return self._raw_or("fetch_balance", "balance", {})
+
+    def fetch_positions(self, symbols: list | None = None, params: dict | None = None) -> list:
+        payload = self._raw_or("fetch_positions", "positions", [])
+        return list(payload) if payload else []
 
     def fetch_order_book(self, symbol: str, limit: int | None = None) -> dict[str, Any]:
         self._guard("book")
