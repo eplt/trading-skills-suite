@@ -1,0 +1,13 @@
+# Bundle hygiene — enforced by tools/check_bundle.py in CI.
+# ClawHub's scanner hard-fails on packaged bytecode; keep this absolute.
+__pycache__/
+**/__pycache__/**
+*.py[cod]
+**/*.py[cod]
+.DS_Store
+**/.DS_Store
+._*
+**/._*
+__MACOSX/
+.pytest_cache/
+.ruff_cache/

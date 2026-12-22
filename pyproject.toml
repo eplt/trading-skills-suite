@@ -1,0 +1,31 @@
+[project]
+name = "trading-skills-suite"
+version = "0.1.0"
+description = "Monorepo for OpenClaw trading skills (dev harness only — each skill folder ships standalone)"
+requires-python = ">=3.11"
+dependencies = [
+    "ccxt>=4.4",
+]
+
+[dependency-groups]
+dev = [
+    "pathspec>=1.1.1",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.8",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4"]
+ignore = ["E741"]  # ambiguous variable names (l) — used in finance-ish code
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: hits real exchanges or testnets (deselected by default)",
+]
+addopts = "-m 'not integration' --cov=skills --cov-report=term-missing --cov-fail-under=70"
