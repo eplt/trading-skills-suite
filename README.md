@@ -65,7 +65,8 @@ If a publication check reports *"could not complete"* with a clean bundle, that 
 |-------|-------|-------|--------|
 | 1 | `market-data-unified` | none | ✅ v0.1.0, tested |
 | 1b | `binance-signal-engine` | none | ✅ v1.0.5 ported: ccxt.exchanges guard + 32 new tests, published at [clawhub.ai/eplt/binance-signal-engine](https://clawhub.ai/eplt/skills/binance-signal-engine) |
-| 2 | test rails (risk defaults, dry-run harness) | none | planned |
+| 2 | `hyperliquid-market-intel` | none | ✅ v1.0.0 — funding/OI/movers across the full HL perp universe, zero third-party deps |
+| 2b | test rails (risk defaults, dry-run harness) | none | planned |
 | 3 | `multi-exchange-portfolio` | read-only keys | ✅ v1.0.0, tested — balances/positions/USD totals, agent-wallet guidance for Hyperliquid |
 | 4+ | execution skills (binance / hyperliquid / …) | trade keys / agent wallets | blocked on design decisions |
 
