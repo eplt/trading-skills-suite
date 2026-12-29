@@ -1,7 +1,7 @@
 ---
 name: trading-risk-rails
 description: Pre-trade risk validation with a daily loss circuit breaker — check any proposed crypto order (or a binance-signal-engine trade plan) against your notional caps, leverage ceiling, venue/quote allowlists, position cooldown, and daily order limits. Fully local: zero network calls, zero API keys, stdlib-only Python. Use when user asks "is this trade within my risk limits", "check this trade plan", "am I overleveraged", "set my daily loss limit", "risk check before I buy", or before executing any strategy in the suite.
-version: 1.0.0
+version: 1.0.1
 license: MIT
 homepage: https://github.com/eplt/trading-skills-suite
 metadata:
@@ -64,11 +64,17 @@ python3 {baseDir}/scripts/risk_rails.py record --order --open "BTC/USDC:USDC"
 python3 {baseDir}/scripts/risk_rails.py record --pnl -120          # realized loss today
 python3 {baseDir}/scripts/risk_rails.py record --close "BTC/USDC:USDC"
 
+# Zero the daily counters without losing position/cooldown history
+python3 {baseDir}/scripts/risk_rails.py record --reset
+# Nuclear option: wipe the ENTIRE ledger (keep positions/cooldowns intact unless
+# you have reconciled against your real account first)
+python3 {baseDir}/scripts/risk_rails.py record --full-reset
+
 # Current state / effective limits
 python3 {baseDir}/scripts/risk_rails.py status -o json
 ```
 
-Daily counters (orders, P&L, cooldowns) auto-reset at UTC midnight. Ledger state lives in
+Daily counters (orders, P&L) auto-reset at UTC midnight; **open positions and cooldown history are always preserved** across rollovers and `--reset` (they age out by time, not by calendar). Only `--full-reset` clears them — use it exclusively after reconciling with your actual account. Ledger state lives in
 `~/.trading-risk-rails/state.json` (override with `--state`).
 
 ## Verdict Example

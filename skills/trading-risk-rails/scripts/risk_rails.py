@@ -78,7 +78,10 @@ def load_state(path: Path, now: datetime) -> dict[str, Any]:
     # UTC day rollover resets counters but NOT open positions
     if state.get("date") != now.date().isoformat():
         fresh = _default_state(now)
+        # cooldowns/positions are physical state, not daily counters: preserve across
+        # the UTC rollover (entries age out via cooldown_hours_per_symbol anyway)
         fresh["open_symbols"] = state.get("open_symbols", [])
+        fresh["last_entry"] = state.get("last_entry", {})
         return fresh
     state.setdefault("last_entry", {})
     state.setdefault("open_symbols", [])
@@ -214,7 +217,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--open", metavar="SYMBOL", help="record: position opened")
     p.add_argument("--close", metavar="SYMBOL", help="record: position closed")
     p.add_argument("--order", action="store_true", help="record: count one executed order")
-    p.add_argument("--reset", action="store_true", help="record: wipe daily counters now")
+    p.add_argument(
+        "--reset", action="store_true", help="record: zero daily counters only (open positions & cooldowns are KEPT)"
+    )
+    p.add_argument(
+        "--full-reset",
+        action="store_true",
+        help="record: wipe the entire ledger incl. positions/cooldowns -- "
+        "only after reconciling with your real positions",
+    )
     p.add_argument("-o", "--output", choices=["json", "table"], default="table")
     return p
 
@@ -252,8 +263,16 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.cmd == "record":
-        if args.reset:
+        if args.full_reset:
+            # explicit, separate operation: wiping position/cooldown history must never be
+            # implicit in a daily reset (audit SDI-4). Reconcile real positions first.
             state = _default_state(now)
+        elif args.reset:
+            state["date"] = now.date().isoformat()
+            state["orders_today"] = 0
+            state["daily_pnl_usd"] = 0.0
+            state.setdefault("last_entry", {})
+            state.setdefault("open_symbols", [])
         if args.pnl is not None:
             state["daily_pnl_usd"] = round(state.get("daily_pnl_usd", 0.0) + args.pnl, 2)
         if args.order:

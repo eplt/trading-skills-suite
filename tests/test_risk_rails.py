@@ -139,7 +139,8 @@ def test_daily_rollover_resets_counters_keeps_positions():
     assert new["date"] == "2026-12-29"
     assert new["orders_today"] == 0 and new["daily_pnl_usd"] == 0.0
     assert new["open_symbols"] == ["BTC/USDT"]
-    assert new["last_entry"] == {}
+    # regression (audit SDI-4 family): cooldown history survives the UTC rollover
+    assert new["last_entry"] == {"X/USDT": "2026-12-28T10:00:00+00:00"}
 
 
 def load_state_from(stored):
@@ -280,3 +281,73 @@ def test_state_write_is_atomic(tmp_path):
     save_state(f, {"date": "x"})
     assert f.is_file() and not f.with_suffix(".tmp").exists()
     assert json.loads(Path(f).read_text()) == {"date": "x"}
+
+
+# ── audit SDI-4 regressions: resets must not silently disarm safeguards ───
+def rec(main, args, capsys):
+    """Run a record/status command and flush its stdout so the NEXT capture is clean."""
+    rc = main(args)
+    capsys.readouterr()
+    return rc
+
+
+def run_json(main, args, capsys):
+    rc = main(args)
+    out = capsys.readouterr().out
+    return rc, json.loads(out)
+
+
+def test_daily_reset_preserves_positions_and_cooldown(tmp_path, capsys):
+    from risk_rails import main
+
+    state = str(tmp_path / "s.json")
+    rec(main, ["record", "--state", state, "--order", "--open", "BTC/USDT", "--pnl", "-50"], capsys)
+    assert rec(main, ["record", "--state", state, "--reset"], capsys) == 0
+
+    _, out = run_json(main, ["status", "--state", state, "-o", "json"], capsys)
+    assert out["state"]["orders_today"] == 0 and out["state"]["daily_pnl_usd"] == 0.0
+
+    # enforcement data survived the reset: same-symbol re-entry must still DENY on cooldown
+    rc, payload = run_json(
+        main, ["check", "--state", state, "--symbol", "BTC/USDT", "--notional", "100", "-o", "json"], capsys
+    )
+    assert rc == 1 and any("cooldown" in r for r in payload["reasons"])
+
+
+def test_full_reset_is_the_only_wipe(tmp_path, capsys):
+    from risk_rails import main
+
+    state = str(tmp_path / "s.json")
+    rec(main, ["record", "--state", state, "--order", "--open", "BTC/USDT"], capsys)
+    assert rec(main, ["record", "--state", state, "--full-reset"], capsys) == 0
+    _, out = run_json(main, ["status", "--state", state, "-o", "json"], capsys)
+    assert out["state"]["open_symbols"] == [] and out["state"]["last_entry"] == {}
+
+
+def test_max_positions_still_bind_after_daily_reset(tmp_path, capsys):
+    """The dangerous scenario: full position book + daily reset must NOT enable overflow."""
+    from risk_rails import main
+
+    cfg = tmp_path / "c.json"
+    cfg.write_text(json.dumps({"max_open_positions": 2}))
+    state = str(tmp_path / "s.json")
+    for sym in ("A/USDT", "B/USDT"):
+        rec(main, ["record", "--state", state, "--open", sym], capsys)
+    rec(main, ["record", "--state", state, "--reset"], capsys)
+
+    rc, payload = run_json(
+        main,
+        ["check", "--config", str(cfg), "--state", state, "--symbol", "C/USDT", "--notional", "100", "-o", "json"],
+        capsys,
+    )
+    assert rc == 1 and any("open positions at limit" in r for r in payload["reasons"])
+
+    # ...while the already-open symbols remain properly bookable (no phantom limit for them)
+    # existing position A/USDT is at its cooldown (just opened) -> denied by COOLDOWN,
+    # not silently allowed: proof the safeguard itself survived the reset
+    rc, payload = run_json(
+        main,
+        ["check", "--config", str(cfg), "--state", state, "--symbol", "A/USDT", "--notional", "100", "-o", "json"],
+        capsys,
+    )
+    assert rc == 1 and any("cooldown" in r for r in payload["reasons"])
