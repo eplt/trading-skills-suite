@@ -9,6 +9,7 @@ skills/
   market-data-unified/     # 📡 cross-exchange public data (no keys)       — v0.1.0
   binance-signal-engine/   # 📊 multi-timeframe TA signals (no keys)      — v1.0.5 (ported)
   multi-exchange-portfolio/ # 💼 read-only balances/positions/USD totals  — v1.0.0
+  trading-risk-rails/      # 🛑 pre-trade risk validation + daily ledger — v1.0.0
   <next-skill>/            # each folder = one self-contained ClawHub bundle
 tests/
   conftest.py              # fake exchanges + shared fixtures (no network)
@@ -66,7 +67,7 @@ If a publication check reports *"could not complete"* with a clean bundle, that 
 | 1 | `market-data-unified` | none | ✅ v0.1.0, tested |
 | 1b | `binance-signal-engine` | none | ✅ v1.0.5 ported: ccxt.exchanges guard + 32 new tests, published at [clawhub.ai/eplt/binance-signal-engine](https://clawhub.ai/eplt/skills/binance-signal-engine) |
 | 2 | `hyperliquid-market-intel` | none | ✅ v1.0.0 — funding/OI/movers across the full HL perp universe, zero third-party deps |
-| 2b | test rails (risk defaults, dry-run harness) | none | planned |
+| 2b | `trading-risk-rails` | none | ✅ v1.0.0 — pre-trade ALLOW/DENY verdicts, daily ledger, circuit breaker; zero network I/O |
 | 3 | `multi-exchange-portfolio` | read-only keys | ✅ v1.0.0, tested — balances/positions/USD totals, agent-wallet guidance for Hyperliquid |
 | 4+ | execution skills (binance / hyperliquid / …) | trade keys / agent wallets | blocked on design decisions |
 
