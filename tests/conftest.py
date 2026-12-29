@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / "skills" / "binance-signal-engine" / "scripts"))
 sys.path.insert(0, str(ROOT / "skills" / "multi-exchange-portfolio" / "scripts"))
 sys.path.insert(0, str(ROOT / "skills" / "hyperliquid-market-intel" / "scripts"))
 sys.path.insert(0, str(ROOT / "skills" / "trading-risk-rails" / "scripts"))
+sys.path.insert(0, str(ROOT / "skills" / "hyperliquid-vault-scout" / "scripts"))
 
 
 class FakeExchange:

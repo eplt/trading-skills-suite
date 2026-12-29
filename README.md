@@ -10,6 +10,7 @@ skills/
   binance-signal-engine/   # 📊 multi-timeframe TA signals (no keys)      — v1.0.5 (ported)
   multi-exchange-portfolio/ # 💼 read-only balances/positions/USD totals  — v1.0.0
   trading-risk-rails/      # 🛑 pre-trade risk validation + daily ledger — v1.0.0
+  hyperliquid-vault-scout/ # 🔭 HL wallet/vault due diligence + HIP-3 dex map — v1.0.0
   <next-skill>/            # each folder = one self-contained ClawHub bundle
 tests/
   conftest.py              # fake exchanges + shared fixtures (no network)
